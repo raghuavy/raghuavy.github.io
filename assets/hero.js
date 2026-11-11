@@ -16,18 +16,29 @@
    stays as the fallback: reduced motion, Save-Data, autoplay refused, or any
    error, and the page simply keeps the still.
 
+   Every page opens on the same film. Each page's .hero-art can set data-start
+   (seconds) so it opens on a different moment of the loop.
+
    This script picks the cut for the screen, swaps it on rotation, plays it only
-   while the hero is on screen and the tab is visible, and draws live film grain,
-   dust, and the odd scratch on top. "Pause motion" (site.js) freezes all of it. */
+   while the hero is on screen and the tab is visible, runs the timecode in the
+   hero's foot, and draws live film grain, dust, and the odd scratch on top.
+   "Pause motion" (site.js) freezes all of it. */
 (function () {
   "use strict";
+
+  // the films sit next to this script, so find them from its own address; that
+  // keeps the 404 page working at any depth
+  var me = document.currentScript && document.currentScript.src;
+  var BASE = me ? me.replace(/[^\/]*$/, "") : "assets/";
 
   var hero = document.querySelector(".hero");
   var art = hero && hero.querySelector(".hero-art");
   var film = art && art.querySelector(".hero-film");
   var grainCv = art && art.querySelector(".hero-grain");
   var dustCv = art && art.querySelector(".hero-dust");
+  var tc = hero && hero.querySelector(".hero-tc");
   if (!art) return;
+  var START = parseFloat(art.getAttribute("data-start")) || 0;
 
   var root = document.documentElement;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,10 +68,10 @@
     if (!film || saveData) return;
     var want = tallQuery.matches ? "tall" : "wide";
     if (want === cut) return;
-    var t = cut ? film.currentTime : 0;     // keep the place in the loop across a rotation
+    var t = cut ? film.currentTime : START;  // keep the place in the loop across a rotation
     cut = want;
     art.classList.remove("is-live");
-    film.src = "assets/hermes-" + cut + ".mp4";
+    film.src = BASE + "hermes-" + cut + ".mp4";
     film.load();
     film.addEventListener("loadedmetadata", function once() {
       film.removeEventListener("loadedmetadata", once);
@@ -182,16 +193,28 @@
     }
   }
 
+  /* ---------- timecode ----------
+     hours:minutes:seconds:frames of the film, at its 24 frames a second */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function drawTc() {
+    if (!tc) return;
+    var s = film && cut ? film.currentTime || 0 : 0;
+    var f = Math.floor(s * FPS);
+    tc.textContent = "TC " + pad(Math.floor(f / (FPS * 3600))) + ":" + pad(Math.floor(f / (FPS * 60)) % 60)
+      + ":" + pad(Math.floor(f / FPS) % 60) + ":" + pad(f % FPS);
+  }
+
   var timer = 0, last = 0, rafId = 0;
   function tick(now) {
     rafId = 0;
     if (!running()) return;
-    if (now - last >= 1000 / FPS - 2) { last = now; drawGrain(); drawDust(); }
+    if (now - last >= 1000 / FPS - 2) { last = now; drawGrain(); drawDust(); drawTc(); }
     rafId = requestAnimationFrame(tick);
   }
   function startGrain() { if (!rafId) rafId = requestAnimationFrame(tick); }
   function stopGrain() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    drawTc();
     if (dctx) dctx.clearRect(0, 0, dustCv.width, dustCv.height);   // a still frame keeps its grain, not its dust
   }
 

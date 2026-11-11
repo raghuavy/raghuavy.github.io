@@ -16,7 +16,7 @@
     }
   })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050505'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Cpath d='M10.5 4a5.5 5.5 0 0 0 11 0'/%3E%3Ccircle cx='16' cy='14.5' r='5.5'/%3E%3Cpath d='M16 20v9M11.5 25h9'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050505'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='butt' stroke-linejoin='miter'%3E%3Cpath d='M4 28 12 5 20 28'/%3E%3Cpath d='M14.8 13H29M16.9 19H26.5M18.9 25H24'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/CormorantGaramond-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
@@ -37,8 +37,19 @@
 </nav>
 
 <main id="main">
-<header class="phead">
-  <div class="wrap">
+<header class="hero is-page">
+  <div class="hero-art" aria-hidden="true" data-start="3">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="/assets/hermes-tall.webp" width="1080" height="1920">
+      <img class="hero-still" src="/assets/hermes-wide.webp" width="1920" height="1080" alt="" fetchpriority="high">
+    </picture>
+    <video class="hero-film" muted playsinline loop preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+    <canvas class="hero-grain"></canvas>
+    <canvas class="hero-dust"></canvas>
+  </div>
+  <div class="hero-frame reg" aria-hidden="true"></div>
+  <p class="hero-cap mono" aria-hidden="true"><b>Fig. 404</b>Hermes fastening his sandal<br>Marble, after Lysippos · 3D scan</p>
+  <div class="wrap hero-inner">
     <p class="mono eyebrow">404</p>
     <h1>Nothing at this address.</h1>
     <p class="lede">
@@ -47,9 +58,21 @@
     <div class="hero-actions" style="margin-top:28px">
       <a class="btn is-primary" href="/">Go to the home page</a>
     </div>
+    <div class="hero-foot">
+      <a href="/">Home &darr;</a>
+      <span class="hero-tc">TC 00:00:00:00</span>
+      <button class="motion-btn" id="motionBtn" type="button" aria-pressed="false">
+        <i aria-hidden="true">
+          <svg class="ic-pause" viewBox="0 0 8 8"><path d="M1.5 0v8M6.5 0v8" stroke="currentColor" stroke-width="1.6"/></svg>
+          <svg class="ic-play" viewBox="0 0 8 8"><path d="M1 0l7 4-7 4z" fill="currentColor"/></svg>
+        </i><span id="motionLabel">Pause motion</span>
+      </button>
+    </div>
   </div>
 </header>
 </main>
 
+<script src="/assets/site.js"></script>
+<script src="/assets/hero.js"></script>
 </body>
 </html>

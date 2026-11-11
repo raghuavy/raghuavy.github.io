@@ -11,6 +11,7 @@ needs touching.
 
 ```
 index.html          home: the Hermes film hero, then the interactive silicon die and the RTL to GDSII rail
+                    (every page opens on the same film hero; the markup is repeated in each page)
 work.html           shell, filled from content/site.md
 research.html       shell, filled from content/site.md
 about.html          shell, filled from content/site.md
@@ -125,26 +126,49 @@ step with the visible text when your role or links change.
 
 ## Changing the look
 
-The theme is Hermes, the messenger: fully monochrome, like an engraving of a
-statue in polished silver. Everything visual is a variable in the `:root` block
-at the top of `assets/site.css`. With no colour on the page, meaning is carried
-by brightness and marks: ordinary text is grey, measured values are near white,
-and results that passed are pure white with a check mark. The `--acid`
-variables keep their old names because `chirp.js` and `posit.js` read them; they
-are now a silver ladder. The metal stack in the 3D model is a brightness ladder
-too, defined in `assets/die.js`, and its legend colours sit in `index.html`.
+The theme is Hermes, the messenger: fully monochrome and edge to edge. Every
+page opens on the same film of Hermes, and everything below it runs the full
+width of the screen. There is no max width; `.wrap` is the screen less a
+gutter (`--gutter`) that grows with it. Everything visual is a variable in the
+`:root` block at the top of `assets/site.css`.
 
-The ornaments are all CSS: thin rays turning slowly behind each page title and
-behind the die, a Roman numeral on every section eyebrow, the sign of Mercury
-as the mark and favicon, and a cornice rule above the footer.
+The UI is abstract and drafted, like a technical drawing laid over an archive:
+
+- a faint twelve column hairline grid over the whole site (six on phones),
+  drawn by `body::after`
+- registration marks: panels, cards, figures, and buttons are open hairline
+  frames with a tick on each corner (`--rs` sets the tick length, `--tick` its
+  colour)
+- a hollow index numeral (01, 02, ...) drawn huge behind every section head,
+  with the head itself split across the width, title left and words right
+- numbered plates for the three hub cards on the home page, which fill solid
+  white on hover
+- a ruler for the rule above the footer, and the name drawn hollow across the
+  whole width at the bottom of every page
+- the mark is a winged A: the initial, with three speed lines off its leg for
+  Hermes. It is `--mark` in the CSS (nav and eyebrows) and the favicon in each
+  page's head
+
+Type is kept sharp: solid white titles (no gradient fills), weight 600 for the
+display face, and bright greys for body text. With no colour on the page,
+meaning is carried by brightness and marks: ordinary text is grey, measured
+values are near white, and results that passed are pure white with a check
+mark. The `--acid` variables keep their old names because `chirp.js` and
+`posit.js` read them; they are now a silver ladder. The metal stack in the 3D
+model is a brightness ladder too, defined in `assets/die.js`, and its legend
+colours sit in `index.html`.
 
 Fonts are Cormorant Garamond for display, Inter for body, JetBrains Mono for
 anything that behaves like data. They are self-hosted in `assets/fonts/`.
 
 ## Hero art
 
-The home page opens on a full screen stage, like a film behind glass: the film
-is fixed to the screen and the page scrolls up over it.
+Every page opens on a full screen stage, like a film behind glass: the film is
+fixed to the screen and the page scrolls up over it. Each page's `.hero-art`
+has a `data-start` (in seconds), so each one opens on a different moment of the
+same loop, and each is captioned as its own plate (Fig. I on the home page
+through Fig. V on contact). Corner ticks frame the stage, and the hero's foot
+runs the film's timecode next to the pause button.
 
 The film is a real museum piece. It is a 3D scan of a classical marble,
 "Hermes fastening his sandal" (the Lysippos type, the messenger tying his
@@ -178,7 +202,8 @@ the film. If autoplay is refused (iOS Low Power Mode, for example), the still
 stays.
 
 The framing on screen is `object-position` on `.hero-still` and `.hero-film` in
-`assets/site.css`, one value for wide screens and one for tall.
+`assets/site.css`, one value for wide screens and one for tall. `hero.js` finds
+the films next to itself, so the 404 page works at any address.
 
 The engraving hero that came before this one, with its WebGL renderer and texture
 tools, is in the git history before the commit that added the film.
