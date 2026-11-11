@@ -16,8 +16,10 @@
    stays as the fallback: reduced motion, Save-Data, autoplay refused, or any
    error, and the page simply keeps the still.
 
-   Every page opens on the same film. Each page's .hero-art can set data-start
-   (seconds) so it opens on a different moment of the loop.
+   Every page opens on the same film, and it carries on from page to page: on
+   leaving, this saves the frame on screen and the film's time, carry.js puts that
+   frame up on the next page before it paints, and the film resumes from there.
+   A page opened fresh starts at its .hero-art data-start (seconds).
 
    This script picks the cut for the screen, swaps it on rotation, plays it only
    while the hero is on screen and the tab is visible, runs the timecode in the
@@ -39,6 +41,13 @@
   var tc = hero && hero.querySelector(".hero-tc");
   if (!art) return;
   var START = parseFloat(art.getAttribute("data-start")) || 0;
+  var KEY = "hermes-film";
+  var carried = null;
+  if (root0().classList.contains("carry")) {
+    try { carried = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { carried = null; }
+    if (carried) START = carried.t + (carried.playing ? (Date.now() - carried.at) / 1000 : 0);
+  }
+  function root0() { return document.documentElement; }
 
   var root = document.documentElement;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -91,6 +100,26 @@
     }
     if (running()) startGrain(); else stopGrain();
   }
+
+  /* ---------- carry the film to the next page ----------
+     the frame on screen goes to sessionStorage as a small JPEG, with the time */
+  function saveFrame() {
+    if (!film || !cut || film.readyState < 2 || !film.videoWidth) return;
+    try {
+      var k = cut === "wide" ? 960 / film.videoWidth : 540 / film.videoWidth;
+      var c = document.createElement("canvas");
+      c.width = Math.round(film.videoWidth * k);
+      c.height = Math.round(film.videoHeight * k);
+      c.getContext("2d").drawImage(film, 0, 0, c.width, c.height);
+      sessionStorage.setItem(KEY, JSON.stringify({
+        cut: cut, t: film.currentTime, at: Date.now(), playing: !film.paused,
+        img: c.toDataURL("image/jpeg", 0.74)
+      }));
+    } catch (e) {}
+  }
+  window.addEventListener("pagehide", saveFrame);
+  // pageswap fires just before the browser snapshots the page for the crossfade
+  window.addEventListener("pageswap", saveFrame);
 
   if (film) {
     film.muted = true;

@@ -132,10 +132,8 @@ width of the screen. There is no max width; `.wrap` is the screen less a
 gutter (`--gutter`) that grows with it. Everything visual is a variable in the
 `:root` block at the top of `assets/site.css`.
 
-The UI is abstract and drafted, like a technical drawing laid over an archive:
+The UI is abstract and drafted:
 
-- a faint twelve column hairline grid over the whole site (six on phones),
-  drawn by `body::after`
 - registration marks: panels, cards, figures, and buttons are open hairline
   frames with a tick on each corner (`--rs` sets the tick length, `--tick` its
   colour)
@@ -166,8 +164,14 @@ anything that behaves like data. They are self-hosted in `assets/fonts/`.
 Every page opens on a full screen stage, like a film behind glass: the film is
 fixed to the screen and the page scrolls up over it. Each page's `.hero-art`
 has a `data-start` (in seconds), so each one opens on a different moment of the
-same loop, and each is captioned as its own plate (Fig. I on the home page
-through Fig. V on contact). Corner ticks frame the stage, and the hero's foot
+same loop when opened fresh, and each is captioned as its own plate (Fig. I on
+the home page through Fig. V on contact). Moving between pages, the film
+carries on: on leaving a page `hero.js` saves the frame on screen and the time
+to `sessionStorage`, `assets/carry.js` (in every page's head, so it runs before
+the first paint) puts that frame up as the next page's backdrop, and the film
+resumes from the same moment. With the slow crossfade between pages (the view
+transition rules at the top of `site.css`), the statue holds still and only the
+words change. Corner ticks frame the stage, and the hero's foot
 runs the film's timecode next to the pause button.
 
 The film is a real museum piece. It is a 3D scan of a classical marble,
@@ -210,7 +214,7 @@ tools, is in the git history before the commit that added the film.
 
 ## Versioned links
 
-Every page links its CSS and scripts with a version tag (`site.css?v=3`), so a
+Every page links its CSS and scripts with a version tag (`site.css?v=4`), so a
 browser holding an old copy fetches the new one as soon as the HTML changes.
 When you change a file in `assets/`, bump the number on every page that loads it.
 
