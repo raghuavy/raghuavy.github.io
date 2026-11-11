@@ -208,6 +208,12 @@ the films next to itself, so the 404 page works at any address.
 The engraving hero that came before this one, with its WebGL renderer and texture
 tools, is in the git history before the commit that added the film.
 
+## Versioned links
+
+Every page links its CSS and scripts with a version tag (`site.css?v=3`), so a
+browser holding an old copy fetches the new one as soon as the HTML changes.
+When you change a file in `assets/`, bump the number on every page that loads it.
+
 ## One tradeoff to know about
 
 Because the three list pages render their content with JavaScript, that content
