@@ -206,11 +206,12 @@
 <header class="hero">
   <div class="hero-art" aria-hidden="true">
     <picture>
-      <source srcset="assets/hermes.webp" type="image/webp">
-      <img src="assets/hermes.jpg" width="2800" height="698" alt="" fetchpriority="high">
+      <source media="(max-aspect-ratio: 1/1)" srcset="assets/hermes-tall.webp" width="1080" height="1920">
+      <img class="hero-still" src="assets/hermes-wide.webp" width="1920" height="1080" alt="" fetchpriority="high">
     </picture>
-    <span class="hero-glint"></span><span class="hero-flash"></span>
-    <canvas class="hero-gl"></canvas>
+    <video class="hero-film" muted playsinline loop preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+    <canvas class="hero-grain"></canvas>
+    <canvas class="hero-dust"></canvas>
   </div>
   <div class="wrap hero-inner">
     <p class="mono eyebrow">ASIC designer · Founder · Published researcher</p>

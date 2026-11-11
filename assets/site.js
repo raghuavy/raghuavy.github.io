@@ -39,7 +39,7 @@
 
   /* Motion: on unless the OS asks for reduced motion (then off, and site.css hides
      the toggle). The toggle on the home page is remembered for every page. Off stops
-     the light on the hero art and the slowly turning rays (.motion-off in site.css). */
+     the hero film and its grain (hero.js) and the slowly turning rays (.motion-off in site.css). */
   var KEY = "avi-motion";
   function readPref() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function writePref(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }

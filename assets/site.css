@@ -169,48 +169,34 @@ main{counter-reset:sec}
 .cornice{height:14px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);background:repeating-linear-gradient(90deg,var(--line-2) 0 7px,transparent 7px 13px) 0 3px/100% 6px no-repeat}
 
 /* ---------- home hero: a full screen stage ----------
-   The engraving is fixed to the viewport and clipped to the hero (clip-path), so the
-   page scrolls up over it like a film behind glass. hero.js renders it live in WebGL
-   and adds .is-live once the first frame is up; until then, and wherever WebGL is
-   missing, the still underneath plays the older CSS motion: a slow drift, a glint of
-   light across the metal, and a flare of the lightning. The text sits at the bottom on
-   a shade that travels with it, so it reads over any frame. */
+   The film of Hermes is fixed to the viewport and clipped to the hero (clip-path), so
+   the page scrolls up over it like a film behind glass. The still (the loop's first
+   frame) shows at once; hero.js picks the wide or tall cut of the film and adds
+   .is-live once it is playing, then lays live grain and dust over both. The text sits
+   at the bottom on a shade that travels with it, so it reads over any frame. */
 .hero{position:relative;isolation:isolate;clip-path:inset(0);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(64px + 6vh) 0 clamp(26px,4.5vh,48px)}
 /* the section after the hero is opaque, so it covers the art even if a browser drops the
    clip for a moment (iOS can, after a rotation; hero.js nudges it back) */
 .hero + .section{background:var(--bg)}
 .hero-art{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;overflow:hidden;background:var(--bg)}
-/* The art runs as a band across the top of the screen, face near the middle, and sinks
-   into the dark under the text. On wide screens it is 80% of the height with the face a
-   little right of centre, so both fans of cables show; on tall screens 64%. hero.js
-   (LAYOUT) frames the live view the same way and pins these numbers exactly. */
-.hero-art img{position:absolute;left:calc(50% - 125.5vh);top:8vh;width:auto;height:64%;max-width:none;
-  transform-origin:50% 30%;animation:hermes-drift 30s ease-in-out infinite alternate;
-  -webkit-mask-image:linear-gradient(180deg,#000 58%,transparent);mask-image:linear-gradient(180deg,#000 58%,transparent)}
-@media(min-aspect-ratio:23/20){
-  .hero-art img{left:calc(54% - 157vh);top:-.5vh;height:80%}
+/* The film fills the screen. The wide cut keeps his head on the right third, clear of
+   the text; the tall cut (portrait screens) keeps it in the top third, above the text.
+   object-position pins the head in place as the screen crops the frame. */
+.hero-art picture,.hero-still,.hero-film,.hero-grain,.hero-dust{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-still,.hero-film{object-fit:cover;object-position:64% 32%}
+.hero-film{z-index:1;opacity:0;transition:opacity 1.2s var(--ease)}
+.hero-art.is-live .hero-film{opacity:1}
+.hero-grain{z-index:2;mix-blend-mode:overlay;opacity:.38;pointer-events:none}
+.hero-dust{z-index:2;pointer-events:none}
+@media(max-aspect-ratio:1/1){
+  .hero-still,.hero-film{object-position:50% 20%}
 }
-.hero-gl{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.6s var(--ease)}
-.hero-art.is-live .hero-gl{opacity:1}
-.hero-art.is-shown img,.hero-art.is-shown .hero-glint,.hero-art.is-shown .hero-flash{visibility:hidden;animation:none}
 .hero-art::after{
   content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
   background:
     linear-gradient(180deg,rgba(5,5,5,.8) 0%,rgba(5,5,5,0) 17%),
     linear-gradient(0deg,rgba(5,5,5,.85) 0%,rgba(5,5,5,.35) 24%,rgba(5,5,5,0) 46%);
 }
-/* both light layers colour-dodge: the engraved lines brighten, the black stays black */
-.hero-glint,.hero-flash{position:absolute;pointer-events:none;mix-blend-mode:color-dodge}
-.hero-glint{z-index:1;top:0;bottom:0;left:-40%;width:40%;
-  background:linear-gradient(104deg,#000 22%,#6e6e6e 50%,#000 78%);
-  animation:hermes-glint 12s var(--ease) 1.2s infinite}
-.hero-flash{z-index:2;inset:0;opacity:0;
-  background:radial-gradient(40% 72% at 50% 44%,#7a7a7a,#2a2a2a 60%,#000 82%);
-  animation:hermes-flash 17s linear 4s infinite}
-@keyframes hermes-drift{from{transform:scale(1.015)}to{transform:scale(1.07) translateY(-1.2%)}}
-@keyframes hermes-glint{0%{transform:translateX(0)}40%,100%{transform:translateX(350%)}}
-@keyframes hermes-flash{0%,62%,100%{opacity:0}63%{opacity:.9}64.2%{opacity:.25}66%{opacity:.75}72%{opacity:0}}
-.motion-off .hero-art img,.motion-off .hero-glint,.motion-off .hero-flash{animation:none}
 .hero-inner{position:relative}
 /* the shade behind the text: dark on the left where the words are, clear toward the figure */
 .hero-inner::before{
