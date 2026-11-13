@@ -10,8 +10,8 @@ needs touching.
 ## Structure
 
 ```
-index.html          home: the Hermes film hero, then the interactive silicon die and the RTL to GDSII rail
-                    (every page opens on the same film hero; the markup is repeated in each page)
+index.html          home: the Athena film hero, then the interactive silicon die and the RTL to GDSII rail
+                    (every page opens on its own film hero; the markup is repeated in each page)
 work.html           shell, filled from content/site.md
 research.html       shell, filled from content/site.md
 about.html          shell, filled from content/site.md
@@ -25,12 +25,13 @@ assets/
   die.js            the 3D die and the flow rail, index.html only
   chirp.js          the strain trace, research.html only
   posit.js          the posit8 decoder, encoder, and accuracy plot
-  hero.js           plays the hero film and draws live grain and dust over it, index.html only (see "Hero art")
+  hero.js           plays the page's hero film and draws live grain and dust over it (see "Hero art")
+  carry.js          puts a page's film back on the frame you left it on, before the page paints
   fonts/            Cormorant Garamond, Inter, JetBrains Mono, self-hosted (SIL OFL 1.1)
-  hermes-wide.mp4   the hero film, 1920 x 1080, for wide screens
-  hermes-tall.mp4   the same loop cut 1080 x 1920, for phones
-  hermes-wide.webp  the first frame of each cut, shown at once and kept as the fallback
-  hermes-tall.webp
+  <figure>-wide.mp4   a hero film, 1920 x 1080, for wide screens (athena, penelope, plato, epicurus, hermes)
+  <figure>-tall.mp4   the same loop cut 1080 x 1920, for phones
+  <figure>-wide.webp  the first frame of each cut, shown at once and kept as the fallback
+  <figure>-tall.webp
 ```
 
 ## The posit lab
@@ -127,8 +128,8 @@ step with the visible text when your role or links change.
 ## Changing the look
 
 The theme is Hermes, the messenger: fully monochrome and edge to edge. Every
-page opens on the same film of Hermes, and everything below it runs the full
-width of the screen. There is no max width; `.wrap` is the screen less a
+page opens on its own film of a figure from Greek myth and thought, and
+everything below it runs the full width of the screen. There is no max width; `.wrap` is the screen less a
 gutter (`--gutter`) that grows with it. Everything visual is a variable in the
 `:root` block at the top of `assets/site.css`.
 
@@ -162,55 +163,78 @@ anything that behaves like data. They are self-hosted in `assets/fonts/`.
 ## Hero art
 
 Every page opens on a full screen stage, like a film behind glass: the film is
-fixed to the screen and the page scrolls up over it. Each page's `.hero-art`
-has a `data-start` (in seconds), so each one opens on a different moment of the
-same loop when opened fresh, and each is captioned as its own plate (Fig. I on
-the home page through Fig. V on contact). Moving between pages, the film
-carries on: on leaving a page `hero.js` saves the frame on screen and the time
-to `sessionStorage`, `assets/carry.js` (in every page's head, so it runs before
-the first paint) puts that frame up as the next page's backdrop, and the film
-resumes from the same moment. With the slow crossfade between pages (the view
-transition rules at the top of `site.css`), the statue holds still and only the
-words change. Corner ticks frame the stage, and the hero's foot
-runs the film's timecode next to the pause button.
+fixed to the screen and the page scrolls up over it. Each page has its own
+figure, chosen for what the page is about, and each is captioned as its own
+plate (Fig. I on the home page through Fig. V on contact):
 
-The film is a real museum piece. It is a 3D scan of a classical marble,
-"Hermes fastening his sandal" (the Lysippos type, the messenger tying his
-winged sandal before he sets off), from Oliver Laric's Three D Scans project,
-which publishes its scans without copyright restrictions. The real time version
-of the scan comes from keijiro/ThreeDScans on GitHub.
+| Page     | Figure                                   | Why                                                          |
+| -------- | ---------------------------------------- | ------------------------------------------------------------ |
+| Home     | Athena, the Minerva of Arezzo            | wisdom, craft, and strategy; born fully armed, built for what's next |
+| Work     | Penelope                                 | the weaver who unwove each night: rip up and reroute          |
+| Research | Herm of Plato                            | founder of the Academy, the school that gave us the word academic |
+| About    | Double herm of Epicurus and Metrodorus   | two heads on one stone, like EE and Physics                   |
+| Contact  | Hermes fastening his sandal              | the messenger                                                 |
+| 404      | Hermes                                   | god of roads, and the guide of travellers                    |
 
-It was lit like a gallery statue, with one hard spot from high on the left and a
-thin rim light behind, and filmed on a slow orbit around his head and shoulders.
-Then it was graded like an archival reel: a soft old lens that gets softer toward
-the corners, halation glowing off the highlights, a film curve with no pure white,
-vignette, projector flicker, and gate weave. Everything that moves is a sum of
-sines with whole cycles per loop, so the 24 seconds loop with no seam. The film's
-black is the page's `#050505`, so it melts into the page.
+A page names its figure on `<html data-film="...">`, and `hero.js` loads
+`assets/<figure>-wide.mp4` or `-tall.mp4` to match. The still in each page's
+`<picture>` uses the same name.
 
-There are two cuts of the same loop. The wide one keeps his head on the right
-third, clear of the text. The tall one, for portrait screens, keeps it in the top
-third, above the text. `hero.js` picks the cut for the screen and swaps it on
-rotation, keeping its place in the loop.
+Each film keeps its own place in its loop. On leaving a page `hero.js` saves the
+frame on screen and the time to `sessionStorage` under that figure's name, and
+when you come back to the page `assets/carry.js` (in every page's head, so it runs
+before the first paint) puts that frame up as the backdrop and the film resumes
+from the same moment. Moving to a page with a different figure, the slow
+crossfade between pages (the view transition rules at the top of `site.css`)
+dissolves one statue into the next. A figure seen for the first time starts at its
+`.hero-art` `data-start` (in seconds). Corner ticks frame the stage, and the
+hero's foot runs the film's timecode next to the pause button.
 
-Grain, dust, and the odd scratch are not in the video. `hero.js` draws them live
+Every figure is a real 3D scan from Oliver Laric's Three D Scans project, which
+publishes its scans without copyright restrictions. The real time versions of the
+scans come from keijiro/ThreeDScans on GitHub.
+
+- Athena is the Minerva of Arezzo, a Hellenistic bronze after the school of
+  Praxiteles, found in Arezzo in 1541.
+- Penelope, the Herm of Plato, and the double herm of Epicurus and Metrodorus are
+  plaster casts in the Institut für Klassische Archäologie, Vienna.
+- Hermes is the Lysippos type of "Hermes fastening his sandal", the messenger
+  tying his winged sandal before he sets off.
+
+All five are lit the same way, like a gallery statue, with one hard spot from
+high on the left and a thin rim light behind, and filmed on a slow orbit around
+the head and shoulders. Then each was graded like an archival reel: a soft old
+lens that gets softer toward the corners, halation glowing off the highlights, a
+film curve with no pure white, vignette, projector flicker, and gate weave.
+Everything that moves is a sum of sines with whole cycles per loop, so the 24
+seconds loop with no seam. The films' black is the page's `#050505`, so they melt
+into the page.
+
+There are two cuts of each loop. The wide one keeps the head on the right third,
+clear of the text, and every figure faces into the page, toward the words. The
+tall one, for portrait screens, keeps the head in the top third, above the text.
+`hero.js` picks the cut for the screen and swaps it on rotation, keeping its place
+in the loop.
+
+Grain, dust, and the odd scratch are not in the videos. `hero.js` draws them live
 at 24 frames a second on two canvases over the film, which keeps the videos small
-(about 1.6 MB each) and the grain crisp at any size.
+(one to two MB each) and the grain crisp at any size.
 
-The still (`hermes-wide.webp` or `hermes-tall.webp`, the loop's first frame with
-grain baked in) shows immediately, and the film fades in over it once it plays.
-The film only plays while the hero is on screen and the tab is visible. "Pause
-motion" freezes it on the current frame and is remembered on every page. Visitors
-who prefer reduced motion, or have Save-Data on, get the still and never download
-the film. If autoplay is refused (iOS Low Power Mode, for example), the still
-stays.
+The still (`<figure>-wide.webp` or `<figure>-tall.webp`, the loop's first frame
+with grain baked in) shows immediately, and the film fades in over it once it
+plays. The film only plays while the hero is on screen and the tab is visible.
+"Pause motion" freezes it on the current frame and is remembered on every page.
+Visitors who prefer reduced motion, or have Save-Data on, get the still and never
+download the film. If autoplay is refused (iOS Low Power Mode, for example), the
+still stays.
 
 The framing on screen is `object-position` on `.hero-still` and `.hero-film` in
-`assets/site.css`, one value for wide screens and one for tall. `hero.js` finds
-the films next to itself, so the 404 page works at any address.
+`assets/site.css`, one value for wide screens and one for tall. Every film is
+framed to the same marks, so one value serves them all. `hero.js` finds the films
+next to itself, so the 404 page works at any address.
 
-The engraving hero that came before this one, with its WebGL renderer and texture
-tools, is in the git history before the commit that added the film.
+The engraving hero that came before the films, with its WebGL renderer and
+texture tools, is in the git history before the commit that added the first film.
 
 ## Versioned links
 

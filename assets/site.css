@@ -1,8 +1,9 @@
 /* ==========================================================================
    Avyukt Raghuvanshi: shared styles, Hermes theme
 
-   Fully monochrome, edge to edge. Every page opens on the same museum film of
-   Hermes, and everything below it runs the full width of the screen.
+   Fully monochrome, edge to edge. Every page opens on its own museum film of a
+   figure from Greek myth and thought (Athena, Penelope, Plato, Epicurus and
+   Metrodorus, Hermes), and everything below it runs the full width of the screen.
 
    The ornament is abstract and drafted: registration marks on the corners of
    every panel, a ruler for a rule, index numerals behind each section, and a
@@ -17,9 +18,9 @@
    ========================================================================== */
 
 @view-transition { navigation: auto; }
-/* page to page: a long soft crossfade. The film carries on from the frame the last
-   page left it on (carry.js and hero.js), so only the words change. The nav is its
-   own layer, so it holds still. */
+/* page to page: a long soft crossfade, so one statue dissolves into the next. Each
+   film keeps its own place, and coming back to a page shows the frame you left it on
+   (carry.js and hero.js). The nav is its own layer, so it holds still. */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.75s;animation-timing-function:cubic-bezier(.45,0,.2,1)}
 ::view-transition-group(site-nav){animation-duration:.75s}
 .nav{view-transition-name:site-nav}
@@ -200,7 +201,7 @@ main{counter-reset:sec}
     repeating-linear-gradient(90deg,var(--line-2) 0 1px,transparent 1px 12px) 0 0/100% 6px no-repeat}
 
 /* ---------- the hero: a full screen film stage on every page ----------
-   The film of Hermes is fixed to the viewport and clipped to the hero (clip-path), so
+   The page's film is fixed to the viewport and clipped to the hero (clip-path), so
    the page scrolls up over it like a film behind glass. The still (the loop's first
    frame) shows at once; hero.js picks the wide or tall cut of the film and adds
    .is-live once it is playing, then lays live grain and dust over both. The text sits

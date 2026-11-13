@@ -1,25 +1,34 @@
-/* The living hero on the home page: a museum film of Hermes.
+/* The living hero: every page opens on its own museum film.
 
-   The art is a real 3D scan of a classical marble, "Hermes fastening his
-   sandal" (the Lysippos type), from Oliver Laric's Three D Scans project, which
-   publishes its scans without copyright restrictions. It was lit like a statue
-   under a single gallery spot, filmed on a slow seamless orbit around his head
-   and shoulders, and graded like an archival reel: soft old lens, halation on
-   the highlights, a film curve, projector flicker, and gate weave. The black of
-   the film is the page's own #050505, so it melts into the page.
+   Each figure is a real 3D scan from Oliver Laric's Three D Scans project, which
+   publishes its scans without copyright restrictions. Each was lit like a statue
+   under a single gallery spot, filmed on a slow seamless orbit, and graded like an
+   archival reel: soft old lens, halation on the highlights, a film curve,
+   projector flicker, and gate weave. The black of every film is the page's own
+   #050505, so it melts into the page.
 
-   Two cuts of the same 24 second loop:
-     hermes-wide.mp4  1920 x 1080, head on the right third, for wide screens
-     hermes-tall.mp4  1080 x 1920, head in the top third, for phones
-   with a matching still for each (hermes-wide.webp, hermes-tall.webp), which is
-   the first frame of the loop with grain baked in. The still shows first and
-   stays as the fallback: reduced motion, Save-Data, autoplay refused, or any
-   error, and the page simply keeps the still.
+     home      athena    Athena, the Minerva of Arezzo
+     work      penelope  Penelope, the weaver of Ithaca
+     research  plato     Herm of Plato
+     about     epicurus  Double herm of Epicurus and Metrodorus
+     contact   hermes    Hermes fastening his sandal (the Lysippos type)
+     404       hermes
 
-   Every page opens on the same film, and it carries on from page to page: on
-   leaving, this saves the frame on screen and the film's time, carry.js puts that
-   frame up on the next page before it paints, and the film resumes from there.
-   A page opened fresh starts at its .hero-art data-start (seconds).
+   The page names its figure on <html data-film="...">. Two cuts of each 24 second
+   loop sit next to this script:
+     <figure>-wide.mp4  1920 x 1080, head on the right third, for wide screens
+     <figure>-tall.mp4  1080 x 1920, head in the top third, for phones
+   with a matching still for each (<figure>-wide.webp, <figure>-tall.webp), the
+   first frame of the loop with grain baked in. The still shows first and stays as
+   the fallback: reduced motion, Save-Data, autoplay refused, or any error, and the
+   page simply keeps the still.
+
+   Each film keeps its own place in its loop: on leaving a page this saves the
+   frame on screen and the film's time under that figure's name, carry.js puts that
+   frame up when you come back to the page, before it paints, and the film resumes
+   from there. Moving to a page with a different figure, the statues dissolve one
+   into the next in the page crossfade. A figure seen for the first time starts at
+   its .hero-art data-start (seconds).
 
    This script picks the cut for the screen, swaps it on rotation, plays it only
    while the hero is on screen and the tab is visible, runs the timecode in the
@@ -41,11 +50,17 @@
   var tc = hero && hero.querySelector(".hero-tc");
   if (!art) return;
   var START = parseFloat(art.getAttribute("data-start")) || 0;
-  var KEY = "hermes-film";
+  var FIG = (document.documentElement.getAttribute("data-film") || "hermes").replace(/[^a-z0-9-]/g, "");
+  var KEY = "hero-film-" + FIG;
   var carried = null;
   if (root0().classList.contains("carry")) {
     try { carried = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { carried = null; }
-    if (carried) START = carried.t + (carried.playing ? (Date.now() - carried.at) / 1000 : 0);
+    // a reload or a quick hop keeps running through the page load; coming back
+    // later picks up on the very frame you left, which carry.js is showing
+    if (carried) {
+      var away = (Date.now() - carried.at) / 1000;
+      START = carried.t + (carried.playing && away < 3 ? away : 0);
+    }
   }
   function root0() { return document.documentElement; }
 
@@ -80,7 +95,7 @@
     var t = cut ? film.currentTime : START;  // keep the place in the loop across a rotation
     cut = want;
     art.classList.remove("is-live");
-    film.src = BASE + "hermes-" + cut + ".mp4";
+    film.src = BASE + FIG + "-" + cut + ".mp4";
     film.load();
     film.addEventListener("loadedmetadata", function once() {
       film.removeEventListener("loadedmetadata", once);
