@@ -30,10 +30,15 @@
    into the next in the page crossfade. A figure seen for the first time starts at
    its .hero-art data-start (seconds).
 
+   Every film is an orbit around its scan, so the film's time is the statue's
+   angle, and scrolling through the hero turns the statue: down rolls it on
+   through its orbit, up rolls it back, and when the scrolling stops the film
+   plays on from there (see "scroll turns the statue" below).
+
    This script picks the cut for the screen, swaps it on rotation, plays it only
-   while the hero is on screen and the tab is visible, runs the timecode in the
-   hero's foot, and draws live film grain, dust, and the odd scratch on top.
-   "Pause motion" (site.js) freezes all of it. */
+   while the hero is on screen and the tab is visible, turns it with the scroll,
+   runs the timecode in the hero's foot, and draws live film grain, dust, and the
+   odd scratch on top. "Pause motion" (site.js) freezes all of it. */
 (function () {
   "use strict";
 
@@ -84,6 +89,7 @@
 
   /* ---------- state shared by the film and the grain ---------- */
   var onScreen = true;
+  var turning = false;   // the scroll is driving the film
   function running() { return motionOn() && onScreen && !document.hidden; }
 
   /* ---------- the film ---------- */
@@ -95,7 +101,10 @@
     var t = cut ? film.currentTime : START;  // keep the place in the loop across a rotation
     cut = want;
     art.classList.remove("is-live");
-    film.src = BASE + FIG + "-" + cut + ".mp4";
+    // ?v= changes whenever the films are re-cut, so no one scrubs a stale copy
+    film.src = BASE + FIG + "-" + cut + ".mp4?v=2";
+    // the whole loop is wanted in memory, since scrolling can seek anywhere in it
+    film.preload = "auto";
     film.load();
     film.addEventListener("loadedmetadata", function once() {
       film.removeEventListener("loadedmetadata", once);
@@ -106,7 +115,7 @@
 
   function sync() {
     if (film && cut) {
-      if (running()) {
+      if (running() && !turning) {   // while the scroll is turning it, the film holds still
         var p = film.play();
         if (p && p.catch) p.catch(function () {});   // autoplay refused: the still stays
       } else if (!film.paused) {
@@ -248,6 +257,75 @@
       + ":" + pad(Math.floor(f / FPS) % 60) + ":" + pad(f % FPS);
   }
 
+  /* ---------- scroll turns the statue ----------
+     Scrolling through the hero winds the film: TURN seconds of the orbit go by
+     for each screen of scroll, forward going down and back going up, so the
+     statue rolls round as the page lifts off it and rolls back as you return.
+     The turn eases after the scroll (EASE), so a flick of the wheel swings the
+     figure round and settles instead of stepping, and once the scrolling stops
+     the film plays on from wherever it came to rest.
+
+     Only scroll inside the hero counts; below it the film is covered. It only
+     takes over once the film is live, so the still (reduced motion, Save-Data,
+     autoplay refused) never moves, and "Pause motion" stops it like the rest.
+     Seeks go one at a time, the next asked for only when the last has landed,
+     and the films are cut with a key frame every half second (12 frames, no
+     B-frames), so each seek decodes a handful of frames at most. */
+  // seconds of film per screen of scroll: the whole 24 second orbit, since the
+  // head is covered about two thirds of the way down and should swing from one
+  // side to the other before it goes
+  var TURN = 24;
+  var EASE = 90;    // ms the turn takes to catch up most of the way to the scroll
+  var want = 0, shown = 0, lastP = 0, restTimer = 0, turnRaf = 0, turnLast = 0;
+
+  function heroPos() {
+    var y = window.scrollY || window.pageYOffset || 0;
+    return Math.max(0, Math.min(y, hero.offsetHeight));
+  }
+  function loopLen() { return film.duration && isFinite(film.duration) ? film.duration : 24; }
+  function wrap(t) { var d = loopLen(); return ((t % d) + d) % d; }
+  function off(t) {   // how far the frame on screen is from time t, round the loop
+    var d = Math.abs(wrap(t) - film.currentTime);
+    return Math.min(d, loopLen() - d);
+  }
+
+  function onScroll() {
+    var p = heroPos(), dp = p - lastP;
+    lastP = p;
+    if (!dp || !film || !cut || !running() || !art.classList.contains("is-live")) return;
+    if (!turning) {
+      turning = true;
+      want = shown = film.currentTime;
+      film.pause();
+    }
+    want += dp / window.innerHeight * TURN;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(rest, 160);
+    if (!turnRaf) { turnLast = 0; turnRaf = requestAnimationFrame(turnTick); }
+  }
+
+  function turnTick(now) {
+    turnRaf = 0;
+    if (!turning) return;
+    var dt = turnLast ? Math.min(now - turnLast, 100) : 16;
+    turnLast = now;
+    shown += (want - shown) * (1 - Math.exp(-dt / EASE));
+    if (Math.abs(want - shown) < 0.004) shown = want;
+    if (!film.seeking && off(shown) > 0.5 / FPS) film.currentTime = wrap(shown);
+    turnRaf = requestAnimationFrame(turnTick);
+  }
+
+  function rest() {
+    // let the turn land on its last frame before the film plays on
+    if (running() && (shown !== want || film.seeking || off(want) > 0.5 / FPS)) {
+      restTimer = setTimeout(rest, 50);
+      return;
+    }
+    turning = false;
+    if (turnRaf) { cancelAnimationFrame(turnRaf); turnRaf = 0; }
+    sync();
+  }
+
   var timer = 0, last = 0, rafId = 0;
   function tick(now) {
     rafId = 0;
@@ -268,8 +346,10 @@
   drawGrain();                       // even the still gets grain
   window.addEventListener("resize", function () {
     clearTimeout(timer);
-    timer = setTimeout(function () { size(); drawGrain(); }, 120);
+    timer = setTimeout(function () { size(); drawGrain(); lastP = heroPos(); }, 120);
   });
+  lastP = heroPos();   // a page that opens part way down starts turning from there
+  if (film) window.addEventListener("scroll", onScroll, { passive: true });
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {

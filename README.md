@@ -25,7 +25,7 @@ assets/
   die.js            the 3D die and the flow rail, index.html only
   chirp.js          the strain trace, research.html only
   posit.js          the posit8 decoder, encoder, and accuracy plot
-  hero.js           plays the page's hero film and draws live grain and dust over it (see "Hero art")
+  hero.js           plays the page's hero film, turns the statue with the scroll, and draws live grain and dust over it (see "Hero art")
   carry.js          puts a page's film back on the frame you left it on, before the page paints
   fonts/            Cormorant Garamond, Inter, JetBrains Mono, self-hosted (SIL OFL 1.1)
   <figure>-wide.mp4   a hero film, 1920 x 1080, for wide screens (athena, penelope, plato, epicurus, hermes)
@@ -218,7 +218,35 @@ in the loop.
 
 Grain, dust, and the odd scratch are not in the videos. `hero.js` draws them live
 at 24 frames a second on two canvases over the film, which keeps the videos small
-(one to two MB each) and the grain crisp at any size.
+(one to three MB each) and the grain crisp at any size.
+
+### Scroll turns the statue
+
+Each film is an orbit around its scan, so the film's time is the statue's angle.
+Scrolling through the hero winds the film: down rolls the figure on through its
+orbit, up rolls it back, and when the scrolling stops the film plays on from
+wherever it came to rest. Two numbers near the top of the scroll section in
+`assets/hero.js` set the feel:
+
+- `TURN`, seconds of film per screen of scroll. At 24 the whole orbit goes by in
+  one screen, so the head swings from one side to the other before the page
+  covers it. Raise it for a faster roll, lower it for a gentler one.
+- `EASE`, in milliseconds, how quickly the turn catches up with the scroll. Higher
+  is heavier and smoother.
+
+Only scrolling inside the hero counts. The turn only takes over once the film is
+playing, so visitors who get the still (reduced motion, Save-Data, autoplay
+refused) see no change, and "Pause motion" stops it like everything else.
+
+Scrubbing needs films that seek fast, so every film is cut with a key frame every
+half second and no B-frames. If you ever re-cut one, keep those settings:
+
+```
+ffmpeg -i in.mp4 -c:v libx264 -preset slower -crf 27 -g 12 -keyint_min 12 \
+  -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart -an out.mp4
+```
+
+and bump the `?v=` on the film address in `pickCut()` in `assets/hero.js`.
 
 The still (`<figure>-wide.webp` or `<figure>-tall.webp`, the loop's first frame
 with grain baked in) shows immediately, and the film fades in over it once it
