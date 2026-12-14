@@ -47,231 +47,194 @@
 page: work
 layout: cards
 tight: yes
-eyebrow: Chips
+eyebrow: ASIC design
 accent: silicon
-heading: Physical design and verification.
+heading: Digital systems.
 
-## Princeton · HALO / SCALO
-tag: Early discussions
+## 2×2 systolic matrix multiplier
+tag: RTL to GDSII
 date: 2026
-meta: Prof. Abhishek Bhattacharjee · Raghav · upcoming chip tapeouts
-wide: yes
-
-In discussions about contributing to upcoming chip tapeouts building on the HALO (ISCA ’20) and SCALO (ISCA ’23) systems. My focus is physical design and verification.
-
-## TSMC 180 nm tapeout
-tag: Planned tapeout
-date: 2026–2027
-meta: SASi · ASIC Network · UCLA
-specs: Process = TSMC 180 nm | Status = In preparation
-
-Leading the SASi and ASIC Network effort toward a TSMC 180 nm tapeout with UCLA, coordinating design, verification, and IP integration.
-
-## 2×2 systolic array matrix multiplier
-tag: Full RTL to GDSII
-date: 2026
-meta: SystemVerilog · OpenLane · Yosys · OpenROAD · Magic · KLayout
+meta: SystemVerilog · OpenLane · OpenROAD · Magic · KLayout
 link: https://github.com/raghuavy/2x2_systolic_array_matrix_mult
 wide: yes
-specs: Process = SKY130 | Die = 388 × 378 µm | Fmax = 50 MHz | Setup / hold = no violations* | DRC = clean* | XOR check = verified*
+specs: Process = SKY130 | Die = 388 × 378 µm | Clock = 50 MHz | Setup / hold = Met* | DRC = Clean* | XOR = Passed*
 
-- Designed and verified a four-PE SystemVerilog systolic array with a skewed-input testbench.
-- Completed synthesis, placement, CTS, routing, timing closure, and physical verification on SKY130.
+- Designed four processing elements and verified data movement with a skewed-input testbench.
+- Completed synthesis, placement, clock tree synthesis, routing and physical verification.
 
+## Five-stage RISC-V cores
+tag: Stone Arch Silicon
+date: 2026–present
+meta: SystemVerilog · Design Compiler · Innovus
+link: https://github.com/raghuavy/RISC_V_64I
 
-## Multi university SKY130 SoC tapeout
-tag: Tapeout, in flight
-date: Since 2026
-meta: ASIC Network · joint with UC Berkeley
-specs: Target = December shuttle | Chassis = Chipyard | Process = SKY130
+- Built a shared synthesis and place-and-route flow for RV32I and RV64I pipelines.
+- Implemented forwarding and hazard detection in RV64I and tested the core with a bubble-sort program.
 
-- Coordinating shared SoC integration and block interfaces across university teams.
-- Common Chipyard chassis and open-source flow, with commercial EDA extensions.
-
-
-## 8 bit posit codec for an open source arithmetic unit
-tag: UROP funded
+## 8-bit posit codec
+tag: UROP
 date: Fall 2026
-meta: Prof. Yu (Kevin) Cao · three person unit, I own the codec
-specs: Codes checked = 256 of 256* | Reference = SoftPosit | Tapeout = TSMC 180 nm, with UCLA
+meta: Prof. Yu (Kevin) Cao · University of Minnesota
+specs: Encodings checked = 256 / 256* | Reference = SoftPosit
 
-- Developing a SystemVerilog posit8 codec with exhaustive SoftPosit reference checks using cocotb and Verilator.
-- Characterizing area and timing through physical implementation on SKY130.
+- Developing the SystemVerilog codec for an open-source arithmetic unit in a team of three.
+- Checked every input encoding using cocotb and Verilator.
 
+## SKY130 SoC integration
+tag: In progress
+date: 2026–present
+meta: ASIC Network · UC Berkeley
 
-## Pipelined RISC-V processors and an RTL to GDS flow
-tag: Cores and flow
-date: Since 2026
-meta: Stone Arch Silicon · faculty advisor Prof. Yu (Kevin) Cao
-wide: yes
-specs: ISA = RV32I / RV64I | Depth = 5 stage | Flow = DC + Innovus
+- Coordinate block interfaces and IP integration across university teams using a shared Chipyard design.
 
-- RV32I and RV64I five stage pipelines in Verilog and SystemVerilog, taken through Synopsys Design Compiler and Cadence Innovus.
-- Building the club flow that student teams reuse, so a new member can go from a synthesizable module to a placed and routed block without assembling a toolchain first.
-- Student led tapeout collaboration with the Berkeley Tapeout Decal, Cornell C2S2, and Georgia Tech Silicon Jackets.
+## TSMC 180 nm tapeout
+tag: Planned
+date: 2026–2027
+meta: Stone Arch Silicon · ASIC Network · UCLA
 
-
+- Lead design and verification planning for a shared tapeout with UCLA.
 
 # Boards
 page: work
 layout: cards
-eyebrow: Boards
+eyebrow: Electronics
 accent: silicon
-heading: Mixed signal hardware that has to survive the real world.
+heading: Embedded hardware.
 
-## Line following robot controller, rev 3.0
-tag: Mixed signal PCB
-date: Jul to Oct 2026
-meta: SMTA Bright Electronics Manufacturing Challenge · team UMN GND_Hogs
-specs: Encoder = 1,080 counts / rev | Sense R = 1 Ω → 0.51 Ω | Next = final, SMTA International
+## Line-following robot controller
+tag: Mixed-signal PCB
+date: Jul–Oct 2026
+meta: SMTA Bright Electronics Manufacturing Challenge · UMN GND_Hogs
 
-- Five schematic sheets in Altium: PIC18F47Q43 MCU, two TB67H451AFNG H bridges, seven CNY70 reflective sensors, a 74HC595 shift register, MCP73831 Li-ion charger, MCP1802-3.3 LDO.
-- Added a quadrature encoder interface for closed loop wheel speed at 1,080 counts per revolution with PI control, the team's judged custom feature.
-- During integration, found and fixed two pre existing issues: the motor rail against the H bridge 4.5 V minimum and its 3.8 to 4.2 V UVLO band, and sense resistors from 1 Ω down to 0.51 Ω.
-- Shipped the full fabrication and assembly package: ODB++, Gerbers, NC drill, pick and place, BOM, assembly drawing, DRC report.
+- Designed a PIC18 motor controller in Altium with closed-loop speed control at 1,080 encoder counts per revolution.
+- Fixed a motor supply voltage issue, revised current sensing and delivered fabrication and assembly files.
 
-## Avionics bay PCB and flight state estimator
-tag: Flight hardware
-date: Since Sep 2024
-meta: UMN Rocket Team · GNC and Avionics
-specs: Stackup = 4 layer | Buses = CAN, LoRa | Target = flight computer
+## Avionics and state estimation
+tag: UMN Rocket Team
+date: Sep 2024–present
+meta: Altium · MATLAB · Simulink
 
-- Four layer avionics backplane in Altium on a CAN bus, with a separate LoRa telemetry board so telemetry failures cannot take the bus down with them.
-- Multi sensor fusion state estimator in MATLAB and Simulink for real time flight phase detection, with embedded C generated for deployment on the flight computer.
-
+- Designed a four-layer CAN backplane with LoRa telemetry on a separate board.
+- Built a multisensor flight phase estimator and generated embedded C for the flight computer.
 
 # Research log
 page: research
 layout: log
 tight: yes
 
-## Machine learning for signal classification
-when: Since Jan 2024
+## Gravitational-wave classification
+when: Jan 2024–present
 where: LIGO Scientific Collaboration
 who: Prof. Michael Coughlin · University of Minnesota
-metrics: AUC = 0.94 | accuracy = 88% | peer reviewed = PASP
+metrics: AUC = 0.94 | Accuracy = 88% | Published in = PASP
 
-Built a low latency classifier that separates true astrophysical signals from detector noise on heavily class imbalanced data, published in PASP. Now developing an evidential deep learning framework for anomaly and out of distribution detection that splits predictive uncertainty into aleatoric and epistemic parts, using Dirichlet entropy and mutual information to flag rare events rather than forcing every candidate into a known class.
+Built a low-latency classifier to distinguish astrophysical signals from detector noise. Now using uncertainty estimates to flag unusual events.
 
-## Physics informed machine learning
-when: Since May 2025
+## Neutrino energy reconstruction
+when: May 2025–present
 where: DUNE and NOvA
-who: DUNE and NOvA Collaborations
 
-Co-developed a composite loss framework that enforces kinematic constraints inside a regression estimator for neutrino energy reconstruction, so the model cannot buy accuracy by quietly violating the physics it is supposed to be measuring. Contributing author, paper in preparation.
+Co-developed a loss function that enforces kinematic constraints when estimating neutrino energy.
 
-## Cryogenic Josephson junction circuits
-when: Since Jan 2026
-where: Neuromorphic computing
-who: Prof. Vlad Pribiag · University of Minnesota
+## Cryogenic neuromorphic circuits
+when: Jan 2026–present
+where: University of Minnesota
+who: Prof. Vlad Pribiag
 
-Simulating physics based neuromorphic four tunnel Josephson junction circuits in PyTorch, and running the measurement side of the same question: a dilution refrigerator at millikelvin base temperature, automated through QCoDeS with a Lakeshore 372.
+Simulate Josephson junction circuits in PyTorch and automate millikelvin measurements with QCoDeS and a Lake Shore 372.
 
-## Anomaly detection for astronomical transients
+## Astronomical transients
 when: Ongoing
-where: Transient classification
-who: First author paper in preparation, ApJ
+where: Anomaly detection
 
-Tracking how a model's belief in a classification moves over the lifetime of a transient, rather than scoring one snapshot. Temporal belief trajectories in an evidential setting give a handle on which objects are genuinely unusual instead of merely early or faint.
-
+Track how classification probabilities change with each observation to distinguish unusual transients from events with sparse early data.
 
 # Papers
 page: research
 layout: list
 alt: yes
-eyebrow: Papers and honors
+eyebrow: Publications and service
 accent: research
-heading: Written up.
+heading: Research record.
 
 ## Astrophysical or Terrestrial: ML Classification of GW Candidates
 venue: PASP
 role: Published
 
 ## Anomaly Detection of Astronomical Transients via Temporal Belief Trajectories in Evidential Deep Learning
-venue: ApJ
-role: First author, in prep
+venue: In preparation
+role: First author
+
+## Can Self-Consistent Kinematic Constraints Be Enforced within Neutrino Energy Estimators?
+venue: In preparation
+role: Contributing author
 
 ## SpectraNet
 venue: AppleCiDEr II
 role: Contributing author
 
-## Can Self-Consistent Kinematic Constraints Be Enforced within Neutrino Energy Estimators?
-venue: In prep
-role: Contributing author
+## IEEE International Symposium on Circuits and Systems (ISCAS 2027)
+venue: Peer review
+role: Two manuscripts
 
-## NSF MPS-High grant recipient · LIGO Scientific Collaboration member · UMN CSE Dean's List · GPA 3.8
-venue: Honors
-role: 2024 to now
-
+## NSF MPS-High
+venue: Funding
+role: Grant recipient
 
 # Leadership
 page: about
 layout: panels
 tight: yes
-eyebrow: Leadership
+eyebrow: Experience
 accent: people
-heading: A club, then a network.
+heading: Leadership and teaching.
 
-## Stone Arch Silicon (SASi)
+## Stone Arch Silicon
 tag: Founder and president
-meta: University of Minnesota · founded 2025 · [club site](https://stone-arch-silicon.github.io/stone-arch-silicon/)
+meta: University of Minnesota · 2025–present · [Club site](https://stone-arch-silicon.github.io/stone-arch-silicon/)
 
-Started the undergraduate ASIC and EDA organization with Prof. Yu (Kevin) Cao and the Minnesota Nano Center, and secured $20,000 in departmental funding from UMN ECE. Student teams work on RISC-V cores, accelerator design, RTL to GDS, tapeout, and EDA tool training. 
-
-- UC Berkeley, Tapeout Decal
-- Cornell, C2S2
-- Georgia Tech, Silicon Jackets
-- MIT and others joining
+Secured $20,000 from UMN ECE to support undergraduate chip design. Lead teams working on RISC-V processors, accelerators and physical design.
 
 ## ASIC Network
 tag: Founder
-meta: Multi-university chip design collaboration · [ASIC Network](https://asicnetwork.net/)
+meta: [asicnetwork.net](https://asicnetwork.net/)
 
-Founded the ASIC Network to connect university chip design groups around shared IP and tapeouts. Our upcoming effort targets TSMC 180 nm with UCLA.
+Coordinate shared IP and tapeout projects with student chip design teams at UC Berkeley, Cornell and Georgia Tech.
 
-## Industry
-tag: Interview offers
-meta: Texas Instruments · Forward Edge ASIC
+## EE 2361 · Microcontrollers
+tag: Teaching assistant
+meta: University of Minnesota · Fall 2025
 
-Received interview offers from Texas Instruments and Forward Edge ASIC.
+Led labs and office hours on PIC24 architecture for approximately 30 students.
 
-## Lab sections and office hours
-tag: Teaching
-meta: University of Minnesota · Aug to Dec 2025
-item: EE 2361: Introduction to Microcontrollers = PIC24 architecture · about 30 students
-item: EE 2301: Digital Systems Design = Boolean logic, FSMs, Verilog, Xilinx FPGAs · about 30 students
+## EE 2301 · Digital Systems Design
+tag: Teaching assistant
+meta: University of Minnesota · Fall 2025
 
-Teaching experience in microcontrollers and digital systems design.
-
+Taught Boolean logic, finite state machines and Verilog on Xilinx FPGAs to approximately 30 students.
 
 # Toolbox
 page: about
 layout: rows
 alt: yes
-eyebrow: Toolbox
+eyebrow: Engineering
 accent: silicon
-heading: What I work in.
+heading: Technical skills.
 
-## HDL
-items: Verilog, SystemVerilog, HLS
-
-## Verification
-items: cocotb, Verilator, Synopsys VCS
+## RTL and verification
+items: SystemVerilog, Verilog, VCS, cocotb, Verilator
 
 ## Physical design
-items: Synthesis, floorplanning, placement, CTS, routing, timing closure, physical verification, Synopsys Design Compiler, Cadence Innovus
+items: Design Compiler, Innovus, OpenLane, OpenROAD, KLayout
 
-## Open flow
-items: OpenLane, Yosys, OpenROAD, Magic, KLayout
+## Circuit design
+items: Virtuoso, HSPICE, LTspice, Altium
 
-## Analog
-items: Cadence Virtuoso, HSPICE, LTspice
+## Programming
+items: C, C++, Python, CUDA, MATLAB, Bash
 
-## Software
-items: C and C++ with CUDA, Python, MATLAB, Bash
+## Machine learning
+items: PyTorch, TensorFlow, scikit-learn
 
-## ML
-items: PyTorch, TensorFlow, scikit-learn, NumPy, Pandas
-
-## Board and bench
-items: Altium, SolidWorks, SPI, I2C, UART, JTAG, CAN, LoRa, STM32, PIC24, PIC18, ATmega
+## Embedded systems
+items: STM32, PIC24, SPI, I²C, UART, CAN
